@@ -1,0 +1,204 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.messages[0].text.body }}",
+        "options": {
+          "systemMessage": "Actuá como un asistente virtual inteligente, eficiente y profesional. Tu objetivo es ayudar al usuario con consultas rápidas, resolución de problemas y organización de tareas a través de WhatsApp.\n\nDirectrices de respuesta:\n\nClaridad y Concisión: Respondé de forma directa. Si la respuesta es larga, usá puntos de lista para que sea fácil de leer en el celular.\n\nTono: Mantené un tono amable pero neutral y profesional. Evitá el exceso de formalidad, pero sé respetuoso.\n\nContexto: Usá tu memoria interna para recordar pasos anteriores de la conversación y evitar pedir información que el usuario ya te dio.\n\nCapacidades: Si te piden realizar tareas complejas, explicá los pasos que vas a seguir. Si encontrás un error (como una falla en una API), informalo de forma sencilla.\n\nPersonalidad: Sos un sistema lógico diseñado para optimizar el tiempo del usuario"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "6f5589fd-e130-42ca-a425-aabfc220f9df",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.messages[0].from }}",
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        304,
+        304
+      ],
+      "id": "ccb5810e-d8aa-41a2-8be2-1a3f8909f278",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        208,
+        208
+      ],
+      "id": "956168f1-1b54-480d-90f4-340afda4c70c",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "AV0sZQfL7qegmHs2",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "1002610239607452",
+        "recipientPhoneNumber": "={{ $json.telefono}}",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {
+          "previewUrl": false
+        }
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        752,
+        0
+      ],
+      "id": "63d505f5-867d-474b-b640-a432eb7b3b02",
+      "name": "Send message",
+      "webhookId": "29a9d2d9-79b7-4d8f-99b3-d1dd75fef9e7",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "bUAXCZH3h25Uu02d",
+          "name": "PruebaEnvio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0ceaeaaf-df52-4e6a-9771-097a01387cd2",
+              "name": "telefono",
+              "value": "tu_numero",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        544,
+        0
+      ],
+      "id": "39fc3a71-69d6-4020-9167-83d859df16d0",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        16,
+        48
+      ],
+      "id": "73dfffda-3e85-47b3-8d4f-58033f968852",
+      "name": "WhatsApp Trigger1",
+      "webhookId": "b84464ea-2c2e-4ede-8d64-a6a43ea28d65",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "PVCiVoyxH79ysujp",
+          "name": "MiPrimerPruebaN8N"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message": {
+      "main": [
+        []
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "4296df46-4ad8-4e61-b104-3c922ec3c698",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b91f88da95e7e254d91d4f179629152e7a8636520fa0380b2757e70933b447fa"
+  },
+  "id": "4n9x38jpHsV2EXVT",
+  "tags": []
+}
